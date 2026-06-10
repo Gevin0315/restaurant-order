@@ -1,3 +1,18 @@
-<view class="container">
-  <text>菜品管理页</text>
+<view class="page-admin-dishes">
+  <view class="add-bar">
+    <input class="add-input" placeholder="菜名" value="{{newName}}" bindinput="onNameInput" />
+    <picker bindchange="onTypeChange" value="{{typeIndex}}" range="{{typeNames}}">
+      <view class="type-picker">{{typeNames[typeIndex]}}</view>
+    </picker>
+    <view class="add-btn" bindtap="addDish">添加</view>
+  </view>
+
+  <view class="dish-list">
+    <view class="dish-row" wx:for="{{dishes}}" wx:key="_id">
+      <text class="dish-name">{{item.name}}</text>
+      <text class="dish-type {{item.type}}">{{item.type === 'meat' ? '荤' : '素'}}</text>
+      <switch class="dish-switch" checked="{{item.active}}" bindchange="onToggleActive" data-id="{{item._id}}" data-dish="{{item}}" />
+      <view class="dish-del" bindtap="deleteDish" data-id="{{item._id}}">删除</view>
+    </view>
+  </view>
 </view>

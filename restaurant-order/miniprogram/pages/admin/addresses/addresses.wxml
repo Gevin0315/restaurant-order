@@ -1,3 +1,17 @@
-<view class="container">
-  <text>配送地址管理页</text>
+<view class="page-admin-addresses">
+  <view class="add-bar">
+    <input class="add-input" placeholder="公司名称" value="{{newName}}" bindinput="onNameInput" />
+    <input class="add-input" placeholder="详细地址" value="{{newAddr}}" bindinput="onAddrInput" />
+    <view class="add-btn" bindtap="addAddress">添加</view>
+  </view>
+
+  <view class="addr-list">
+    <view class="addr-row" wx:for="{{addresses}}" wx:key="_id">
+      <view class="addr-info">
+        <text class="addr-name">{{item.name}}</text>
+        <text class="addr-detail">{{item.address}}</text>
+      </view>
+      <view class="addr-del" bindtap="deleteAddress" data-id="{{item._id}}">删除</view>
+    </view>
+  </view>
 </view>
