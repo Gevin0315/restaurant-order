@@ -1,0 +1,134 @@
+const cloud = require('wx-server-sdk')
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+const db = cloud.database()
+const _ = db.command
+
+async function checkAdmin(openid) {
+  const { data } = await db.collection('users')
+    .where({ _openid: openid, is_admin: true })
+    .get()
+  return data.length > 0
+}
+
+exports.main = async (event) => {
+  const { OPENID } = cloud.getWXContext()
+  if (!(await checkAdmin(OPENID))) {
+    return { code: -1, msg: '无管理员权限' }
+  }
+
+  const { action } = event
+
+  switch (action) {
+    case 'addDish':
+      return await db.collection('dishes').add({
+        data: {
+          name: event.name,
+          type: event.type,
+          active: true,
+          sort_order: event.sort_order || 0
+        }
+      }).then(r => ({ code: 0, data: { _id: r._id } }))
+
+    case 'updateDish':
+      return await db.collection('dishes').doc(event.dishId).update({
+        data: { name: event.name, type: event.type, active: event.active, sort_order: event.sort_order }
+      }).then(() => ({ code: 0 }))
+
+    case 'deleteDish':
+      return await db.collection('dishes').doc(event.dishId).remove()
+        .then(() => ({ code: 0 }))
+
+    case 'listDishes':
+      return await db.collection('dishes')
+        .orderBy('sort_order', 'asc')
+        .get()
+        .then(r => ({ code: 0, data: r.data }))
+
+    case 'setDailyMenu': {
+      const { date, dishes } = event
+      const { data: old } = await db.collection('daily_menu').where({ date }).get()
+      for (const o of old) {
+        await db.collection('daily_menu').doc(o._id).remove()
+      }
+      for (const d of dishes) {
+        await db.collection('daily_menu').add({
+          data: { date, dish_id: d.dish_id, stock: d.stock, sold: 0 }
+        })
+      }
+      return { code: 0 }
+    }
+
+    case 'getDailyMenu': {
+      const { data } = await db.collection('daily_menu')
+        .where({ date: event.date })
+        .get()
+      return { code: 0, data }
+    }
+
+    case 'copyMenu': {
+      const { fromDate, toDate } = event
+      const { data: source } = await db.collection('daily_menu')
+        .where({ date: fromDate })
+        .get()
+      for (const s of source) {
+        await db.collection('daily_menu').add({
+          data: { date: toDate, dish_id: s.dish_id, stock: s.stock, sold: 0 }
+        })
+      }
+      return { code: 0 }
+    }
+
+    case 'updateStock': {
+      const { menuId, stock } = event
+      return await db.collection('daily_menu').doc(menuId)
+        .update({ data: { stock } })
+        .then(() => ({ code: 0 }))
+    }
+
+    case 'addAddress':
+      return await db.collection('addresses').add({
+        data: { name: event.name, address: event.address, active: true }
+      }).then(r => ({ code: 0, data: { _id: r._id } }))
+
+    case 'updateAddress':
+      return await db.collection('addresses').doc(event.addressId).update({
+        data: { name: event.name, address: event.address, active: event.active }
+      }).then(() => ({ code: 0 }))
+
+    case 'deleteAddress':
+      return await db.collection('addresses').doc(event.addressId).remove()
+        .then(() => ({ code: 0 }))
+
+    case 'listAddresses':
+      return await db.collection('addresses')
+        .where({ active: true })
+        .get()
+        .then(r => ({ code: 0, data: r.data }))
+
+    case 'markDelivered':
+      return await db.collection('orders').doc(event.orderId)
+        .update({ data: { status: 'delivered', updated_at: db.serverDate() } })
+        .then(() => ({ code: 0 }))
+
+    case 'getStats': {
+      const { date: statsDate } = event
+      const { data: orders } = await db.collection('orders')
+        .where({ date: statsDate, status: db.command.neq('cancelled') })
+        .get()
+
+      const totalOrders = orders.length
+      const totalAmount = orders.reduce((sum, o) => sum + (o.total || 0), 0)
+      const dishCount = {}
+      orders.forEach(o => {
+        o.items.forEach(item => {
+          dishCount[item.dish_name] = (dishCount[item.dish_name] || 0) + o.portions
+        })
+      })
+
+      return { code: 0, data: { totalOrders, totalAmount, dishCount } }
+    }
+
+    default:
+      return { code: -1, msg: '未知操作' }
+  }
+}
