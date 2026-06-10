@@ -1,1 +1,57 @@
-/* home page styles */
+.page-home { padding-bottom: 160rpx; }
+
+.header {
+  background: #FF6B35;
+  color: #fff;
+  padding: 24rpx 32rpx;
+}
+.date { font-size: 32rpx; font-weight: bold; margin-bottom: 8rpx; }
+.address-picker { font-size: 28rpx; display: flex; align-items: center; }
+.arrow { margin-left: 8rpx; }
+
+.cutoff-bar {
+  background: #fff3cd;
+  color: #856404;
+  text-align: center;
+  padding: 16rpx;
+  font-size: 26rpx;
+}
+.cutoff-bar.cutoff-active { background: #f8d7da; color: #721c24; }
+
+.section { padding: 20rpx 24rpx; }
+.section-title { font-size: 32rpx; font-weight: bold; margin-bottom: 16rpx; }
+.section-hint { font-size: 24rpx; color: #999; font-weight: normal; }
+
+.cart-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 24rpx;
+  box-shadow: 0 -2rpx 10rpx rgba(0,0,0,0.1);
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+}
+.cart-left { display: flex; align-items: center; gap: 24rpx; }
+.portion-control { display: flex; align-items: center; gap: 12rpx; }
+.portion-label { font-size: 26rpx; color: #666; }
+.portion-btn {
+  width: 48rpx; height: 48rpx;
+  border: 2rpx solid #ddd;
+  border-radius: 8rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32rpx;
+}
+.portion-num { font-size: 30rpx; min-width: 40rpx; text-align: center; }
+.total-price { font-size: 36rpx; color: #FF6B35; font-weight: bold; }
+.cart-btn {
+  background: #FF6B35;
+  color: #fff;
+  padding: 16rpx 48rpx;
+  border-radius: 40rpx;
+  font-size: 30rpx;
+}
+.cart-btn.disabled { background: #ccc; }

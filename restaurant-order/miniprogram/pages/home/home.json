@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "点餐"
+  "navigationBarTitleText": "今日点餐",
+  "usingComponents": {
+    "dish-item": "/components/dish-item/dish-item"
+  }
 }

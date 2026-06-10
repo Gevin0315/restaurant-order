@@ -1,3 +1,55 @@
-<view class="container">
-  <text>点餐页</text>
+<view class="page-home">
+  <view class="header">
+    <view class="date">{{today}}</view>
+    <picker bindchange="onAddressChange" range="{{addressNames}}" value="{{addressIndex}}">
+      <view class="address-picker">
+        📍 {{currentAddress.name || '选择配送地址'}}
+        <text class="arrow">▾</text>
+      </view>
+    </picker>
+  </view>
+
+  <view class="cutoff-bar {{cutoff ? 'cutoff-active' : ''}}">
+    <text wx:if="{{cutoff}}">今日已截单，明天再来</text>
+    <text wx:else>截单时间：11:20</text>
+  </view>
+
+  <view class="section">
+    <view class="section-title">素菜 <text class="section-hint">（选1个，免费）</text></view>
+    <dish-item
+      wx:for="{{vegList}}"
+      wx:key="_id"
+      dish="{{item}}"
+      selected="{{selectedVeg._id === item._id}}"
+      disabled="{{cutoff || item.stock - item.sold <= 0}}"
+      bind:toggle="onToggleVeg"
+    />
+  </view>
+
+  <view class="section">
+    <view class="section-title">荤菜 <text class="section-hint">（选1~2个）</text></view>
+    <dish-item
+      wx:for="{{meatList}}"
+      wx:key="_id"
+      dish="{{item}}"
+      selected="{{selectedMeatIds[item._id]}}"
+      disabled="{{cutoff || item.stock - item.sold <= 0 || (selectedMeatCount >= 2 && !selectedMeatIds[item._id])}}"
+      bind:toggle="onToggleMeat"
+    />
+  </view>
+
+  <view class="cart-bar" wx:if="{{!cutoff}}">
+    <view class="cart-left">
+      <view class="portion-control">
+        <text class="portion-label">份数</text>
+        <view class="portion-btn" bindtap="decreasePortion">-</view>
+        <text class="portion-num">{{portions}}</text>
+        <view class="portion-btn" bindtap="increasePortion">+</view>
+      </view>
+      <view class="total-price">¥{{totalPrice}}</view>
+    </view>
+    <view class="cart-btn {{canOrder ? '' : 'disabled'}}" bindtap="goConfirm">
+      去下单
+    </view>
+  </view>
 </view>
