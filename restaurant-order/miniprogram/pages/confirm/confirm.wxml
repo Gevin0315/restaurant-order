@@ -1,3 +1,37 @@
-<view class="container">
-  <text>确认订单页</text>
+<view class="page-confirm">
+  <view class="section">
+    <view class="section-title">配送地址</view>
+    <view class="address-card">
+      <text class="address-name">{{order.address_name}}</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">菜品明细</view>
+    <view class="item-row" wx:for="{{order.items}}" wx:key="dish_id">
+      <text class="item-name">{{item.dish_name}}</text>
+      <text class="item-tag" wx:if="{{item.type === 'veg'}}">素</text>
+      <text class="item-tag meat" wx:else>荤</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="info-row">
+      <text>份数</text>
+      <text>x{{order.portions}}</text>
+    </view>
+    <view class="info-row">
+      <text>单价</text>
+      <text>¥{{order.unit_price}}</text>
+    </view>
+    <view class="info-row total">
+      <text>合计</text>
+      <text class="price">¥{{order.total}}</text>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="total-display">¥{{order.total}}</view>
+    <view class="confirm-btn" bindtap="onConfirm">确认下单</view>
+  </view>
 </view>

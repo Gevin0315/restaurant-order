@@ -1,4 +1,75 @@
+const api = require('../../utils/api')
+const { isCutoff } = require('../../utils/time')
+
 Page({
-  data: {},
-  onLoad() {}
+  data: {
+    orders: []
+  },
+  onShow() {
+    this._loadOrders()
+  },
+  async _loadOrders() {
+    const res = await api.getOrders({})
+    if (res.code === 0) {
+      this.setData({ orders: res.data })
+    }
+  },
+  onOrderTap(e) {
+    const order = e.detail.order
+    const today = this._formatDate(new Date())
+    const canModify = order.date === today && order.status !== 'cancelled' && order.status !== 'delivered' && !isCutoff()
+
+    wx.showActionSheet({
+      itemList: canModify ? ['查看详情', '修改订单', '取消订单'] : ['查看详情'],
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          this._showDetail(order)
+        } else if (res.tapIndex === 1 && canModify) {
+          this._modifyOrder(order)
+        } else if (res.tapIndex === 2 && canModify) {
+          this._cancelOrder(order)
+        }
+      }
+    })
+  },
+  _showDetail(order) {
+    const items = order.items.map(i => i.dish_name).join('、')
+    wx.showModal({
+      title: `${order.date} 订单`,
+      content: `${items}\nx${order.portions}\n合计：¥${order.total}\n状态：${order.status}`,
+      showCancel: false
+    })
+  },
+  _modifyOrder(order) {
+    const app = getApp()
+    app.globalData.editOrder = order
+    wx.switchTab({ url: '/pages/home/home' })
+  },
+  async _cancelOrder(order) {
+    const confirm = await new Promise(resolve => {
+      wx.showModal({
+        title: '确认取消',
+        content: `取消 ${order.date} 的订单？`,
+        success: res => resolve(res.confirm)
+      })
+    })
+    if (!confirm) return
+
+    wx.showLoading({ title: '取消中...' })
+    const res = await api.cancelOrder(order._id)
+    wx.hideLoading()
+
+    if (res.code === 0) {
+      wx.showToast({ title: '已取消', icon: 'success' })
+      this._loadOrders()
+    } else {
+      wx.showToast({ title: res.msg || '取消失败', icon: 'none' })
+    }
+  },
+  _formatDate(d) {
+    const y = d.getFullYear()
+    const m = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    return `${y}-${m}-${day}`
+  }
 })
