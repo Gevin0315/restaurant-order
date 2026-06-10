@@ -1,0 +1,17 @@
+.order-card {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+.order-header { display: flex; justify-content: space-between; margin-bottom: 12rpx; }
+.order-date { font-size: 28rpx; color: #666; }
+.order-status { font-size: 24rpx; padding: 4rpx 12rpx; border-radius: 8rpx; }
+.order-status.pending { background: #fff3cd; color: #856404; }
+.order-status.confirmed { background: #d4edda; color: #155724; }
+.order-status.delivered { background: #d1ecf1; color: #0c5460; }
+.order-status.cancelled { background: #f8d7da; color: #721c24; }
+.order-items { font-size: 26rpx; color: #333; margin-bottom: 12rpx; }
+.order-footer { display: flex; justify-content: space-between; }
+.order-portion { font-size: 24rpx; color: #999; }
+.order-total { font-size: 30rpx; color: #FF6B35; font-weight: bold; }

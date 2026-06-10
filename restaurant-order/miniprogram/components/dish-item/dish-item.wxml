@@ -1,0 +1,11 @@
+<view class="dish-item {{selected ? 'selected' : ''}} {{disabled ? 'disabled' : ''}}" bindtap="onTap">
+  <view class="dish-info">
+    <text class="dish-name">{{dish.name}}</text>
+    <text class="dish-price" wx:if="{{dish.type === 'meat'}}">¥14/¥16</text>
+    <text class="dish-price free" wx:else>免费</text>
+  </view>
+  <view class="dish-check" wx:if="{{selected}}">✓</view>
+  <view class="dish-stock" wx:if="{{dish.stock !== undefined}}">
+    余{{dish.stock - dish.sold}}
+  </view>
+</view>
