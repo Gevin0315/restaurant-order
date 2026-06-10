@@ -1,3 +1,46 @@
-<view class="container">
-  <text>订单管理页</text>
+<view class="page-admin-orders">
+  <view class="filter-bar">
+    <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+      <view class="date-picker">{{selectedDate}}</view>
+    </picker>
+    <picker bindchange="onAddrChange" range="{{addressNames}}" value="{{addrIndex}}">
+      <view class="addr-picker">{{addressNames[addrIndex] || '全部地址'}}</view>
+    </picker>
+  </view>
+
+  <view class="stats-bar" wx:if="{{stats}}">
+    <text>总单数：{{stats.totalOrders}}</text>
+    <text>总金额：¥{{stats.totalAmount}}</text>
+  </view>
+
+  <view class="group" wx:for="{{groupedOrders}}" wx:key="addressName">
+    <view class="group-title">{{item.addressName}}</view>
+    <view class="order-row" wx:for="{{item.orders}}" wx:for-item="order" wx:key="_id">
+      <view class="order-info">
+        <text class="order-user">{{order._openid}}</text>
+        <text class="order-dishes">
+          <text wx:for="{{order.items}}" wx:for-item="dish" wx:key="dish_id">{{dish.dish_name}} </text>
+          x{{order.portions}}
+        </text>
+      </view>
+      <view class="order-right">
+        <text class="order-amount">¥{{order.total}}</text>
+        <view
+          class="deliver-btn {{order.status === 'delivered' ? 'done' : ''}}"
+          bindtap="markDelivered"
+          data-id="{{order._id}}"
+          wx:if="{{order.status !== 'delivered'}}"
+        >送达</view>
+        <text class="delivered-text" wx:else>已送达</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="dish-stats" wx:if="{{stats}}">
+    <view class="section-title">菜品销量</view>
+    <view class="dish-stat-row" wx:for="{{dishStatsList}}" wx:key="name">
+      <text>{{item.name}}</text>
+      <text>{{item.count}}份</text>
+    </view>
+  </view>
 </view>

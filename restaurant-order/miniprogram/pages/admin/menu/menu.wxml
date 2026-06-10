@@ -1,3 +1,30 @@
-<view class="container">
-  <text>每日菜单管理页</text>
+<view class="page-admin-menu">
+  <view class="top-bar">
+    <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+      <view class="date-picker">{{selectedDate}}</view>
+    </picker>
+    <view class="copy-btn" bindtap="copyYesterday">复制昨天</view>
+  </view>
+
+  <view class="section-title">已选菜品</view>
+  <view class="menu-list">
+    <view class="menu-row" wx:for="{{menuItems}}" wx:key="_id">
+      <text class="menu-name">{{item.dish_name}} ({{item.dish_type === 'meat' ? '荤' : '素'}})</text>
+      <view class="stock-control">
+        <text>库存</text>
+        <input class="stock-input" type="number" value="{{item.stock}}" bindinput="onStockInput" data-index="{{index}}" />
+      </view>
+      <view class="menu-del" bindtap="removeFromMenu" data-index="{{index}}">移除</view>
+    </view>
+  </view>
+
+  <view class="section-title">可添加菜品</view>
+  <view class="available-list">
+    <view class="avail-item" wx:for="{{availableDishes}}" wx:key="_id" bindtap="addToMenu" data-dish="{{item}}">
+      <text>{{item.name}} ({{item.type === 'meat' ? '荤' : '素'}})</text>
+      <text class="add-icon">+</text>
+    </view>
+  </view>
+
+  <view class="save-btn" bindtap="saveMenu">保存菜单</view>
 </view>
