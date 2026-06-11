@@ -19,7 +19,7 @@ exports.main = async (event) => {
   const transaction = await db.startTransaction()
   try {
     for (const item of items) {
-      const { data: menuData } = await transaction.collection('daily_menu')
+      const { data: menuData } = await transaction.collection('ro_daily_menu')
         .where({ date, dish_id: item.dish_id })
         .get()
 
@@ -34,12 +34,12 @@ exports.main = async (event) => {
         return { code: -1, msg: `${item.dish_name} 库存不足` }
       }
 
-      await transaction.collection('daily_menu')
+      await transaction.collection('ro_daily_menu')
         .doc(menu._id)
         .update({ data: { sold: _.inc(portions) } })
     }
 
-    const orderResult = await transaction.collection('orders').add({
+    const orderResult = await transaction.collection('ro_orders').add({
       data: {
         _openid: OPENID,
         date,

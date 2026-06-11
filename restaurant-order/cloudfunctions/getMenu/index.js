@@ -5,7 +5,7 @@ const db = cloud.database()
 exports.main = async (event) => {
   const { date } = event
 
-  const { data: menuItems } = await db.collection('daily_menu')
+  const { data: menuItems } = await db.collection('ro_daily_menu')
     .where({ date })
     .get()
 
@@ -14,7 +14,7 @@ exports.main = async (event) => {
   }
 
   const dishIds = menuItems.map(m => m.dish_id)
-  const { data: dishes } = await db.collection('dishes')
+  const { data: dishes } = await db.collection('ro_dishes')
     .where({ _id: db.command.in(dishIds) })
     .get()
 

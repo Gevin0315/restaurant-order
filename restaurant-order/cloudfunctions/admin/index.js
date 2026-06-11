@@ -4,7 +4,7 @@ const db = cloud.database()
 const _ = db.command
 
 async function checkAdmin(openid) {
-  const { data } = await db.collection('users')
+  const { data } = await db.collection('ro_users')
     .where({ _openid: openid, is_admin: true })
     .get()
   return data.length > 0
@@ -20,7 +20,7 @@ exports.main = async (event) => {
 
   switch (action) {
     case 'addDish':
-      return await db.collection('dishes').add({
+      return await db.collection('ro_dishes').add({
         data: {
           name: event.name,
           type: event.type,
@@ -30,28 +30,28 @@ exports.main = async (event) => {
       }).then(r => ({ code: 0, data: { _id: r._id } }))
 
     case 'updateDish':
-      return await db.collection('dishes').doc(event.dishId).update({
+      return await db.collection('ro_dishes').doc(event.dishId).update({
         data: { name: event.name, type: event.type, active: event.active, sort_order: event.sort_order }
       }).then(() => ({ code: 0 }))
 
     case 'deleteDish':
-      return await db.collection('dishes').doc(event.dishId).remove()
+      return await db.collection('ro_dishes').doc(event.dishId).remove()
         .then(() => ({ code: 0 }))
 
     case 'listDishes':
-      return await db.collection('dishes')
+      return await db.collection('ro_dishes')
         .orderBy('sort_order', 'asc')
         .get()
         .then(r => ({ code: 0, data: r.data }))
 
     case 'setDailyMenu': {
       const { date, dishes } = event
-      const { data: old } = await db.collection('daily_menu').where({ date }).get()
+      const { data: old } = await db.collection('ro_daily_menu').where({ date }).get()
       for (const o of old) {
-        await db.collection('daily_menu').doc(o._id).remove()
+        await db.collection('ro_daily_menu').doc(o._id).remove()
       }
       for (const d of dishes) {
-        await db.collection('daily_menu').add({
+        await db.collection('ro_daily_menu').add({
           data: { date, dish_id: d.dish_id, stock: d.stock, sold: 0 }
         })
       }
@@ -59,7 +59,7 @@ exports.main = async (event) => {
     }
 
     case 'getDailyMenu': {
-      const { data } = await db.collection('daily_menu')
+      const { data } = await db.collection('ro_daily_menu')
         .where({ date: event.date })
         .get()
       return { code: 0, data }
@@ -67,11 +67,11 @@ exports.main = async (event) => {
 
     case 'copyMenu': {
       const { fromDate, toDate } = event
-      const { data: source } = await db.collection('daily_menu')
+      const { data: source } = await db.collection('ro_daily_menu')
         .where({ date: fromDate })
         .get()
       for (const s of source) {
-        await db.collection('daily_menu').add({
+        await db.collection('ro_daily_menu').add({
           data: { date: toDate, dish_id: s.dish_id, stock: s.stock, sold: 0 }
         })
       }
@@ -80,39 +80,39 @@ exports.main = async (event) => {
 
     case 'updateStock': {
       const { menuId, stock } = event
-      return await db.collection('daily_menu').doc(menuId)
+      return await db.collection('ro_daily_menu').doc(menuId)
         .update({ data: { stock } })
         .then(() => ({ code: 0 }))
     }
 
     case 'addAddress':
-      return await db.collection('addresses').add({
+      return await db.collection('ro_addresses').add({
         data: { name: event.name, address: event.address, active: true }
       }).then(r => ({ code: 0, data: { _id: r._id } }))
 
     case 'updateAddress':
-      return await db.collection('addresses').doc(event.addressId).update({
+      return await db.collection('ro_addresses').doc(event.addressId).update({
         data: { name: event.name, address: event.address, active: event.active }
       }).then(() => ({ code: 0 }))
 
     case 'deleteAddress':
-      return await db.collection('addresses').doc(event.addressId).remove()
+      return await db.collection('ro_addresses').doc(event.addressId).remove()
         .then(() => ({ code: 0 }))
 
     case 'listAddresses':
-      return await db.collection('addresses')
+      return await db.collection('ro_addresses')
         .where({ active: true })
         .get()
         .then(r => ({ code: 0, data: r.data }))
 
     case 'markDelivered':
-      return await db.collection('orders').doc(event.orderId)
+      return await db.collection('ro_orders').doc(event.orderId)
         .update({ data: { status: 'delivered', updated_at: db.serverDate() } })
         .then(() => ({ code: 0 }))
 
     case 'getStats': {
       const { date: statsDate } = event
-      const { data: orders } = await db.collection('orders')
+      const { data: orders } = await db.collection('ro_orders')
         .where({ date: statsDate, status: db.command.neq('cancelled') })
         .get()
 

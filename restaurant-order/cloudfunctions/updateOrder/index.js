@@ -12,7 +12,7 @@ exports.main = async (event) => {
     return { code: -1, msg: '已截单，无法修改' }
   }
 
-  const { data: orderData } = await db.collection('orders').doc(orderId).get()
+  const { data: orderData } = await db.collection('ro_orders').doc(orderId).get()
   const order = orderData
   if (order._openid !== OPENID) return { code: -1, msg: '无权操作' }
   if (order.status === 'cancelled' || order.status === 'delivered') {
@@ -31,13 +31,13 @@ exports.main = async (event) => {
   const transaction = await db.startTransaction()
   try {
     for (const item of order.items) {
-      await transaction.collection('daily_menu')
+      await transaction.collection('ro_daily_menu')
         .where({ date: order.date, dish_id: item.dish_id })
         .update({ data: { sold: _.inc(-order.portions) } })
     }
 
     for (const item of items) {
-      const { data: menuData } = await transaction.collection('daily_menu')
+      const { data: menuData } = await transaction.collection('ro_daily_menu')
         .where({ date: order.date, dish_id: item.dish_id })
         .get()
 
@@ -52,12 +52,12 @@ exports.main = async (event) => {
         return { code: -1, msg: `${item.dish_name} 库存不足` }
       }
 
-      await transaction.collection('daily_menu')
+      await transaction.collection('ro_daily_menu')
         .doc(menu._id)
         .update({ data: { sold: _.inc(portions) } })
     }
 
-    await transaction.collection('orders').doc(orderId).update({
+    await transaction.collection('ro_orders').doc(orderId).update({
       data: {
         items,
         portions,
