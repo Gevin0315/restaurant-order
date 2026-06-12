@@ -1,5 +1,7 @@
 node_modules/
 miniprogram/images/
+miniprogram/config.js
 .DS_Store
+project.config.json
 project.private.config.json
 *.log

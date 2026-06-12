@@ -1,8 +1,10 @@
+const config = require('./config')
+
 App({
   onLaunch() {
     if (wx.cloud) {
       wx.cloud.init({
-        env: 'your-cloud-env-here',
+        env: config.cloudEnv,
         traceUser: true
       })
     }
