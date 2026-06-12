@@ -2,7 +2,7 @@ App({
   onLaunch() {
     if (wx.cloud) {
       wx.cloud.init({
-        env: 'YOUR_CLOUD_ENV_ID',
+        env: 'your-cloud-env-here',
         traceUser: true
       })
     }

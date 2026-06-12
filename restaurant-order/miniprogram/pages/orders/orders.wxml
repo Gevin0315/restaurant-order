@@ -6,6 +6,6 @@
     wx:for="{{orders}}"
     wx:key="_id"
     order="{{item}}"
-    bindtap="onOrderTap"
+    bind:ordertap="onOrderTap"
   />
 </view>

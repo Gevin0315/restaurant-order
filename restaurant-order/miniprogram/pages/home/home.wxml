@@ -1,9 +1,9 @@
 <view class="page-home">
   <view class="header">
     <view class="date">{{today}}</view>
-    <picker bindchange="onAddressChange" range="{{addressNames}}" value="{{addressIndex}}">
-      <view class="address-picker">
-        📍 {{currentAddress.name || '选择配送地址'}}
+    <picker bindchange="onAddressChange" range="{{addressNames}}" value="{{addressIndex}}" disabled="{{addressNames.length === 0}}">
+      <view class="address-picker" bindtap="onAddressTap">
+        📍 {{currentAddress.name || '暂无配送地址'}}
         <text class="arrow">▾</text>
       </view>
     </picker>
@@ -21,7 +21,7 @@
       wx:key="_id"
       dish="{{item}}"
       selected="{{selectedVeg._id === item._id}}"
-      disabled="{{cutoff || item.stock - item.sold <= 0}}"
+      disabled="{{item.stock - item.sold <= 0}}"
       bind:toggle="onToggleVeg"
     />
   </view>
@@ -33,12 +33,12 @@
       wx:key="_id"
       dish="{{item}}"
       selected="{{selectedMeatIds[item._id]}}"
-      disabled="{{cutoff || item.stock - item.sold <= 0 || (selectedMeatCount >= 2 && !selectedMeatIds[item._id])}}"
+      disabled="{{item.stock - item.sold <= 0 || (selectedMeatCount >= 2 && !selectedMeatIds[item._id])}}"
       bind:toggle="onToggleMeat"
     />
   </view>
 
-  <view class="cart-bar" wx:if="{{!cutoff}}">
+  <view class="cart-bar">
     <view class="cart-left">
       <view class="portion-control">
         <text class="portion-label">份数</text>

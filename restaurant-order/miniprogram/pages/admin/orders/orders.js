@@ -3,6 +3,7 @@ const api = require('../../../utils/api')
 Page({
   data: {
     selectedDate: '',
+    dateTabs: [],
     addresses: [],
     addressNames: ['全部地址'],
     addrIndex: 0,
@@ -11,17 +12,27 @@ Page({
     stats: null,
     dishStatsList: []
   },
-  onLoad() {
+  async onLoad() {
     const today = this._formatDate(new Date())
-    this.setData({ selectedDate: today })
-    this._loadAddresses()
+    const dateTabs = []
+    const weekDays = ['日', '一', '二', '三', '四', '五', '六']
+    for (let i = 0; i < 7; i++) {
+      const d = new Date()
+      d.setDate(d.getDate() - i)
+      dateTabs.push({
+        date: this._formatDate(d),
+        label: i === 0 ? '今天' : weekDays[d.getDay()]
+      })
+    }
+    this.setData({ selectedDate: today, dateTabs })
+    await this._loadAddresses()
     this._loadOrders(today)
   },
   async _loadAddresses() {
     const res = await api.adminCall('listAddresses', {})
     if (res.code === 0) {
       const addresses = res.data
-      const addressNames = ['全部地址', ...addresses.map(a => a.name)]
+      const addressNames = ['全部地址'].concat(addresses.map(a => a.name))
       this.setData({ addresses, addressNames })
     }
   },
@@ -65,11 +76,22 @@ Page({
     this.setData({ selectedDate: e.detail.value, addrIndex: 0 })
     this._loadOrders(e.detail.value)
   },
+  onDateTab(e) {
+    const date = e.currentTarget.dataset.date
+    this.setData({ selectedDate: date, addrIndex: 0 })
+    this._loadOrders(date)
+  },
   onAddrChange(e) {
     const idx = e.detail.value
     this.setData({ addrIndex: idx })
     const addrId = idx === 0 ? null : this.data.addresses[idx - 1]._id
     this._loadOrders(this.data.selectedDate, addrId)
+  },
+  async confirmOrder(e) {
+    const id = e.currentTarget.dataset.id
+    await api.adminCall('confirmOrder', { orderId: id })
+    wx.showToast({ title: '已确认', icon: 'success' })
+    this._loadOrders(this.data.selectedDate)
   },
   async markDelivered(e) {
     const id = e.currentTarget.dataset.id

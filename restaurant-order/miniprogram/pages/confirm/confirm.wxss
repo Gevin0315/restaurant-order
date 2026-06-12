@@ -1,8 +1,12 @@
 .page-confirm { padding: 20rpx; padding-bottom: 140rpx; }
 .section { background: #fff; border-radius: 12rpx; padding: 24rpx; margin-bottom: 20rpx; }
 .section-title { font-size: 28rpx; color: #999; margin-bottom: 16rpx; }
-.address-card { font-size: 30rpx; }
+.address-card {
+  font-size: 30rpx; display: flex; justify-content: space-between; align-items: center;
+  background: #f8f8f8; border-radius: 8rpx; padding: 16rpx;
+}
 .address-name { font-weight: bold; }
+.arrow { font-size: 28rpx; color: #999; }
 .item-row { display: flex; align-items: center; padding: 12rpx 0; }
 .item-name { font-size: 30rpx; flex: 1; }
 .item-tag { font-size: 22rpx; padding: 2rpx 12rpx; border-radius: 6rpx; background: #d4edda; color: #155724; }

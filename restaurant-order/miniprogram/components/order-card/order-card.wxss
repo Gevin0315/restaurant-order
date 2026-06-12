@@ -4,7 +4,8 @@
   padding: 24rpx;
   margin-bottom: 16rpx;
 }
-.order-header { display: flex; justify-content: space-between; margin-bottom: 12rpx; }
+.order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12rpx; }
+.order-no { font-size: 32rpx; font-weight: bold; color: #FF6B35; margin-right: 12rpx; }
 .order-date { font-size: 28rpx; color: #666; }
 .order-status { font-size: 24rpx; padding: 4rpx 12rpx; border-radius: 8rpx; }
 .order-status.pending { background: #fff3cd; color: #856404; }

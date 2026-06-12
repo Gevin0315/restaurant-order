@@ -12,6 +12,34 @@ async function checkAdmin(openid) {
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
+  if (event.action === 'getOpenid') {
+    return { code: 0, openid: OPENID }
+  }
+  if (event.action === 'initAdmin') {
+    const { data } = await db.collection('ro_users').where({ _openid: OPENID }).get()
+    if (data.length === 0) {
+      await db.collection('ro_users').add({ data: { _openid: OPENID, is_admin: true } })
+    } else {
+      await db.collection('ro_users').doc(data[0]._id).update({ data: { is_admin: true } })
+    }
+    return { code: 0, msg: '管理员设置成功' }
+  }
+  if (event.action === 'setDefaultAddress') {
+    const { data } = await db.collection('ro_users').where({ _openid: OPENID }).get()
+    if (data.length === 0) {
+      await db.collection('ro_users').add({ data: { _openid: OPENID, default_address_id: event.addressId, default_address_name: event.addressName } })
+    } else {
+      await db.collection('ro_users').doc(data[0]._id).update({ data: { default_address_id: event.addressId, default_address_name: event.addressName } })
+    }
+    return { code: 0 }
+  }
+  if (event.action === 'getDefaultAddress') {
+    const { data } = await db.collection('ro_users').where({ _openid: OPENID }).get()
+    if (data.length > 0 && data[0].default_address_id) {
+      return { code: 0, data: { addressId: data[0].default_address_id, addressName: data[0].default_address_name } }
+    }
+    return { code: 0, data: null }
+  }
   if (!(await checkAdmin(OPENID))) {
     return { code: -1, msg: '无管理员权限' }
   }
@@ -104,6 +132,11 @@ exports.main = async (event) => {
         .where({ active: true })
         .get()
         .then(r => ({ code: 0, data: r.data }))
+
+    case 'confirmOrder':
+      return await db.collection('ro_orders').doc(event.orderId)
+        .update({ data: { status: 'confirmed', updated_at: db.serverDate() } })
+        .then(() => ({ code: 0 }))
 
     case 'markDelivered':
       return await db.collection('ro_orders').doc(event.orderId)

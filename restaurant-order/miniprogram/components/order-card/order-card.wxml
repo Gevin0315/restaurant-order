@@ -1,5 +1,6 @@
 <view class="order-card" bindtap="onTap">
   <view class="order-header">
+    <text class="order-no" wx:if="{{order.order_no}}">#{{order.order_no}}</text>
     <text class="order-date">{{order.date}}</text>
     <text class="order-status {{order.status}}">{{statusText}}</text>
   </view>

@@ -1,9 +1,12 @@
 <view class="page-admin-menu">
+  <view class="date-tabs">
+    <view class="date-tab {{item.date === selectedDate ? 'active' : ''}}" wx:for="{{dateTabs}}" wx:key="date" bindtap="onDateTab" data-date="{{item.date}}">
+      <text class="tab-label">{{item.label}}</text>
+      <text class="tab-date">{{item.date}}</text>
+    </view>
+  </view>
   <view class="top-bar">
-    <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
-      <view class="date-picker">{{selectedDate}}</view>
-    </picker>
-    <view class="copy-btn" bindtap="copyYesterday">复制昨天</view>
+    <view class="copy-btn" bindtap="copyYesterday">复制前一天</view>
   </view>
 
   <view class="section-title">已选菜品</view>

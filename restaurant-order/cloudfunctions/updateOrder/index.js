@@ -7,16 +7,11 @@ exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
   const { orderId, items, portions } = event
 
-  const now = new Date()
-  if (now.getHours() > 11 || (now.getHours() === 11 && now.getMinutes() >= 20)) {
-    return { code: -1, msg: '已截单，无法修改' }
-  }
-
   const { data: orderData } = await db.collection('ro_orders').doc(orderId).get()
   const order = orderData
   if (order._openid !== OPENID) return { code: -1, msg: '无权操作' }
-  if (order.status === 'cancelled' || order.status === 'delivered') {
-    return { code: -1, msg: '订单状态不允许修改' }
+  if (order.status !== 'pending') {
+    return { code: -1, msg: '订单已确认，无法修改' }
   }
 
   const meatItems = items.filter(i => i.type === 'meat')

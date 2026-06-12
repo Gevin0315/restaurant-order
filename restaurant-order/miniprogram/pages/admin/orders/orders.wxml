@@ -1,10 +1,23 @@
 <view class="page-admin-orders">
+  <view class="date-tabs">
+    <view class="date-tab {{item.date === selectedDate ? 'active' : ''}}" wx:for="{{dateTabs}}" wx:key="date" bindtap="onDateTab" data-date="{{item.date}}">
+      <text class="tab-label">{{item.label}}</text>
+      <text class="tab-date">{{item.date}}</text>
+    </view>
+  </view>
+
   <view class="filter-bar">
     <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
-      <view class="date-picker">{{selectedDate}}</view>
+      <view class="filter-item">
+        <text class="filter-label">日期</text>
+        <text class="filter-value">{{selectedDate}} ▾</text>
+      </view>
     </picker>
     <picker bindchange="onAddrChange" range="{{addressNames}}" value="{{addrIndex}}">
-      <view class="addr-picker">{{addressNames[addrIndex] || '全部地址'}}</view>
+      <view class="filter-item">
+        <text class="filter-label">地址</text>
+        <text class="filter-value">{{addressNames[addrIndex] || '全部'}} ▾</text>
+      </view>
     </picker>
   </view>
 
@@ -16,8 +29,8 @@
   <view class="group" wx:for="{{groupedOrders}}" wx:key="addressName">
     <view class="group-title">{{item.addressName}}</view>
     <view class="order-row" wx:for="{{item.orders}}" wx:for-item="order" wx:key="_id">
+      <view class="order-badge">#{{order.order_no || '?'}}</view>
       <view class="order-info">
-        <text class="order-user">{{order._openid}}</text>
         <text class="order-dishes">
           <text wx:for="{{order.items}}" wx:for-item="dish" wx:key="dish_id">{{dish.dish_name}} </text>
           x{{order.portions}}
@@ -26,12 +39,18 @@
       <view class="order-right">
         <text class="order-amount">¥{{order.total}}</text>
         <view
-          class="deliver-btn {{order.status === 'delivered' ? 'done' : ''}}"
+          class="confirm-btn"
+          bindtap="confirmOrder"
+          data-id="{{order._id}}"
+          wx:if="{{order.status === 'pending'}}"
+        >确认</view>
+        <view
+          class="deliver-btn"
           bindtap="markDelivered"
           data-id="{{order._id}}"
-          wx:if="{{order.status !== 'delivered'}}"
+          wx:elif="{{order.status === 'confirmed'}}"
         >送达</view>
-        <text class="delivered-text" wx:else>已送达</text>
+        <text class="delivered-text" wx:elif="{{order.status === 'delivered'}}">已送达</text>
       </view>
     </view>
   </view>

@@ -16,7 +16,7 @@ Page({
     if (res.code === 0) this.setData({ dishes: res.data })
   },
   onNameInput(e) { this.setData({ newName: e.detail.value }) },
-  onTypeChange(e) { this.setData({ typeIndex: e.detail.value }) },
+  onTypeChange(e) { this.setData({ typeIndex: Number(e.currentTarget.dataset.index) }) },
   async addDish() {
     const name = this.data.newName.trim()
     if (!name) return wx.showToast({ title: '请输入菜名', icon: 'none' })
@@ -39,5 +39,14 @@ Page({
     if (!ok) return
     await api.adminCall('deleteDish', { dishId: id })
     this._loadDishes()
+  },
+  goMenu() {
+    wx.navigateTo({ url: '/pages/admin/menu/menu' })
+  },
+  goAddresses() {
+    wx.navigateTo({ url: '/pages/admin/addresses/addresses' })
+  },
+  goOrders() {
+    wx.navigateTo({ url: '/pages/admin/orders/orders' })
   }
 })

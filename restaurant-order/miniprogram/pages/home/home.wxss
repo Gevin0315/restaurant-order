@@ -6,8 +6,12 @@
   padding: 24rpx 32rpx;
 }
 .date { font-size: 32rpx; font-weight: bold; margin-bottom: 8rpx; }
-.address-picker { font-size: 28rpx; display: flex; align-items: center; }
-.arrow { margin-left: 8rpx; }
+.address-picker {
+  font-size: 28rpx; display: flex; align-items: center;
+  background: rgba(255,255,255,0.2); border-radius: 8rpx;
+  padding: 10rpx 16rpx; margin-top: 8rpx;
+}
+.arrow { margin-left: 12rpx; font-size: 22rpx; opacity: 0.8; }
 
 .cutoff-bar {
   background: #fff3cd;

@@ -1,9 +1,12 @@
 <view class="page-confirm">
   <view class="section">
     <view class="section-title">配送地址</view>
-    <view class="address-card">
-      <text class="address-name">{{order.address_name}}</text>
-    </view>
+    <picker bindchange="onAddressChange" range="{{addressNames}}" value="{{addressIndex}}" disabled="{{addressNames.length === 0}}">
+      <view class="address-card" bindtap="onAddressTap">
+        <text class="address-name">{{order.address_name || '暂无配送地址'}}</text>
+        <text class="arrow">▾</text>
+      </view>
+    </picker>
   </view>
 
   <view class="section">

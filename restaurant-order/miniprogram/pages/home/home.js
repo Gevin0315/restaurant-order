@@ -17,7 +17,8 @@ Page({
     addresses: [],
     addressNames: [],
     addressIndex: 0,
-    currentAddress: {}
+    currentAddress: {},
+    editOrder: null
   },
 
   onLoad() {
@@ -29,6 +30,37 @@ Page({
 
   onShow() {
     this.setData({ cutoff: isCutoff() })
+    this._loadMenu(this.data.today)
+    this._loadAddresses()
+    this._checkEditOrder()
+  },
+
+  _checkEditOrder() {
+    const app = getApp()
+    const editOrder = app.globalData.editOrder
+    if (!editOrder) return
+    app.globalData.editOrder = null
+
+    setTimeout(() => {
+      let selectedVeg = null
+      const selectedMeatIds = {}
+      editOrder.items.forEach(item => {
+        if (item.type === 'veg') {
+          selectedVeg = this.data.vegList.find(v => v._id === item.dish_id) || null
+        } else if (item.type === 'meat') {
+          const found = this.data.meatList.find(m => m._id === item.dish_id)
+          if (found) selectedMeatIds[found._id] = true
+        }
+      })
+      this.setData({
+        editOrder,
+        selectedVeg,
+        selectedMeatIds,
+        selectedMeatCount: Object.keys(selectedMeatIds).length,
+        portions: editOrder.portions
+      })
+      this._updateState()
+    }, 500)
   },
 
   async _loadMenu(date) {
@@ -46,15 +78,26 @@ Page({
     if (res.code === 0 && res.data.length > 0) {
       const addresses = res.data
       const addressNames = addresses.map(a => a.name)
+      let addressIndex = 0
+      const defaultRes = await api.adminCall('getDefaultAddress', {})
+      if (defaultRes.code === 0 && defaultRes.data) {
+        const idx = addresses.findIndex(a => a._id === defaultRes.data.addressId)
+        if (idx >= 0) addressIndex = idx
+      }
       this.setData({
         addresses,
         addressNames,
-        currentAddress: addresses[0],
-        addressIndex: 0
+        currentAddress: addresses[addressIndex],
+        addressIndex
       })
     }
   },
 
+  onAddressTap() {
+    if (this.data.addressNames.length === 0) {
+      wx.showToast({ title: '暂无配送地址，请联系管理员添加', icon: 'none' })
+    }
+  },
   onAddressChange(e) {
     const idx = e.detail.value
     this.setData({
@@ -75,7 +118,7 @@ Page({
 
   onToggleMeat(e) {
     const dish = e.detail.dish
-    const ids = { ...this.data.selectedMeatIds }
+    const ids = Object.assign({}, this.data.selectedMeatIds)
     if (ids[dish._id]) {
       delete ids[dish._id]
     } else {
@@ -111,7 +154,11 @@ Page({
   },
 
   goConfirm() {
-    if (!this.data.canOrder || this.data.cutoff) return
+    if (!this.data.canOrder) return
+    if (this.data.cutoff) {
+      wx.showToast({ title: '今日已截单，明天再来', icon: 'none' })
+      return
+    }
     if (!this.data.currentAddress._id) {
       wx.showToast({ title: '请选择配送地址', icon: 'none' })
       return
@@ -145,7 +192,8 @@ Page({
       address_name: this.data.currentAddress.name,
       items,
       portions: this.data.portions,
-      total: this.data.totalPrice
+      total: this.data.totalPrice,
+      editOrderId: this.data.editOrder ? this.data.editOrder._id : null
     }
     wx.navigateTo({ url: '/pages/confirm/confirm' })
   },

@@ -10,7 +10,7 @@ Component({
   },
   methods: {
     onTap() {
-      this.triggerEvent('tap', { order: this.data.order })
+      this.triggerEvent('ordertap', { order: this.data.order })
     }
   }
 })

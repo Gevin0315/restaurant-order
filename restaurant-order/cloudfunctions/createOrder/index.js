@@ -39,6 +39,11 @@ exports.main = async (event) => {
         .update({ data: { sold: _.inc(portions) } })
     }
 
+    const { total: orderCount } = await transaction.collection('ro_orders')
+      .where({ date, status: _.neq('cancelled') })
+      .count()
+    const orderNo = String(orderCount + 1).padStart(3, '0')
+
     const orderResult = await transaction.collection('ro_orders').add({
       data: {
         _openid: OPENID,
@@ -48,14 +53,15 @@ exports.main = async (event) => {
         portions,
         total,
         unit_price: unitPrice,
-        status: 'confirmed',
+        order_no: orderNo,
+        status: 'pending',
         created_at: db.serverDate(),
         updated_at: db.serverDate()
       }
     })
 
     await transaction.commit()
-    return { code: 0, data: { orderId: orderResult._id, total } }
+    return { code: 0, data: { orderId: orderResult._id, orderNo, total } }
   } catch (err) {
     await transaction.rollback()
     return { code: -1, msg: '下单失败，请重试' }

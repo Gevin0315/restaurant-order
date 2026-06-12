@@ -1,10 +1,28 @@
 .page-admin-dishes { padding: 20rpx; }
+.admin-nav {
+  display: flex; background: #fff; border-radius: 12rpx;
+  margin-bottom: 24rpx; overflow: hidden;
+}
+.nav-item {
+  flex: 1; text-align: center; padding: 20rpx 0;
+  font-size: 28rpx; color: #666;
+}
+.nav-item.active {
+  color: #FF6B35; font-weight: 600;
+  border-bottom: 4rpx solid #FF6B35;
+}
 .add-bar { display: flex; gap: 12rpx; margin-bottom: 24rpx; }
 .add-input {
   flex: 1; background: #fff; border-radius: 8rpx; padding: 16rpx; font-size: 28rpx;
 }
 .type-picker {
-  background: #fff; border-radius: 8rpx; padding: 16rpx 24rpx; font-size: 28rpx;
+  display: flex; background: #fff; border-radius: 8rpx; overflow: hidden;
+}
+.type-opt {
+  padding: 16rpx 24rpx; font-size: 28rpx; color: #666;
+}
+.type-opt.active {
+  background: #FF6B35; color: #fff;
 }
 .add-btn {
   background: #FF6B35; color: #fff; border-radius: 8rpx;

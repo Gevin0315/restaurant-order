@@ -1,9 +1,16 @@
 <view class="page-admin-dishes">
+  <view class="admin-nav">
+    <view class="nav-item active">菜品管理</view>
+    <view class="nav-item" bindtap="goMenu">每日菜单</view>
+    <view class="nav-item" bindtap="goAddresses">配送地址</view>
+    <view class="nav-item" bindtap="goOrders">订单管理</view>
+  </view>
   <view class="add-bar">
     <input class="add-input" placeholder="菜名" value="{{newName}}" bindinput="onNameInput" />
-    <picker bindchange="onTypeChange" value="{{typeIndex}}" range="{{typeNames}}">
-      <view class="type-picker">{{typeNames[typeIndex]}}</view>
-    </picker>
+    <view class="type-picker">
+      <view class="type-opt {{typeIndex === 0 ? 'active' : ''}}" bindtap="onTypeChange" data-index="0">素</view>
+      <view class="type-opt {{typeIndex === 1 ? 'active' : ''}}" bindtap="onTypeChange" data-index="1">荤</view>
+    </view>
     <view class="add-btn" bindtap="addDish">添加</view>
   </view>
 
